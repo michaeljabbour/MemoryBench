@@ -148,6 +148,50 @@ register(MemorySystemSpec(
 ))
 
 register(MemorySystemSpec(
+    name="skillmem",
+    solver_class="src.solver.skillmem.SkillMemSolver",
+    config_class="src.solver.skillmem.SkillMemAgentConfig",
+    config_file="configs/memory_systems/skillmem.json",
+    # Corpus datasets (LoCoMo/DialSim) reuse the BM25 pre-generated feedback
+    # dialogs; the procedural skills are distilled from them at ingest time.
+    dialog_stem="bm25",
+    # supports_on_policy defaults True: distillation adds ONE LLM call per feedback
+    # dialog (~BM25 + one generate) — far cheaper than AutoSkill's off-policy
+    # extraction+maintenance loop, so it is acceptable for the on-policy loop.
+    paper_name="SkillMem",
+))
+
+register(MemorySystemSpec(
+    name="skillmem_raw",
+    solver_class="src.solver.skillmem.SkillMemSolver",
+    config_class="src.solver.skillmem.SkillMemAgentConfig",
+    config_file="configs/memory_systems/skillmem_raw.json",
+    dialog_stem="bm25",
+    paper_name="SkillMem (no distillation, ablation)",
+))
+
+register(MemorySystemSpec(
+    name="wikimem",
+    solver_class="src.solver.wikimem.WikiMemSolver",
+    config_class="src.solver.wikimem.WikiMemAgentConfig",
+    config_file="configs/memory_systems/wikimem.json",
+    # Corpus turns -> declarative index (no LLM). Feedback dialogs are
+    # consolidated (rewritten) into evolving lesson pages: ONE LLM call per
+    # dialog, same on-policy cost class as SkillMem, so supports_on_policy=True.
+    dialog_stem="bm25",
+    paper_name="WikiMem",
+))
+
+register(MemorySystemSpec(
+    name="wikimem_raw",
+    solver_class="src.solver.wikimem.WikiMemSolver",
+    config_class="src.solver.wikimem.WikiMemAgentConfig",
+    config_file="configs/memory_systems/wikimem_raw.json",
+    dialog_stem="bm25",
+    paper_name="WikiMem (no consolidation, ablation)",
+))
+
+register(MemorySystemSpec(
     name="autoskill_with_library",
     solver_class="src.solver.autoskill.AutoSkillSolver",
     config_class="src.solver.autoskill.AutoSkillAgentConfig",
